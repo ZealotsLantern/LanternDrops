@@ -45,6 +45,7 @@ const redeem_1 = require("./commands/economy/redeem");
 const inventory_1 = require("./commands/economy/inventory");
 const questCommand = __importStar(require("./commands/quests/quest"));
 const questsCommand = __importStar(require("./commands/quests/quests"));
+const testAchievementCommand = __importStar(require("./commands/admin/testAchievement"));
 dotenv_1.default.config();
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.CLIENT_ID;
@@ -63,6 +64,7 @@ const commands = [
     inventory_1.data.toJSON(),
     questCommand.data.toJSON(),
     questsCommand.data.toJSON(),
+    testAchievementCommand.data.toJSON(),
 ];
 const rest = new discord_js_1.REST({ version: "10" }).setToken(token);
 async function deployCommands() {

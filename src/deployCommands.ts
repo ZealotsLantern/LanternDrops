@@ -7,6 +7,7 @@ import { data as redeemCommand } from "./commands/economy/redeem";
 import { data as inventoryCommand } from "./commands/economy/inventory";
 import * as questCommand from "./commands/quests/quest";
 import * as questsCommand from "./commands/quests/quests";
+import * as testAchievementCommand from "./commands/admin/testAchievement";
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ const commands = [
   inventoryCommand.toJSON(),
   questCommand.data.toJSON(),
   questsCommand.data.toJSON(),
+  testAchievementCommand.data.toJSON(),
 ];
 
 const rest = new REST({ version: "10" }).setToken(token);

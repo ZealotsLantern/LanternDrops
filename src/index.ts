@@ -10,12 +10,14 @@ import * as profileCommand from "./commands/economy/profile";
 import * as shopCommand from "./commands/economy/shop";
 import * as redeemCommand from "./commands/economy/redeem";
 import * as inventoryCommand from "./commands/economy/inventory";
+import * as testAchievementCommand from "./commands/admin/testAchievement";
 import * as questCommand from "./commands/quests/quest";
 import * as questsCommand from "./commands/quests/quests";
 import { awardAchievement } from "./modules/achievements/achievementService";
 import { notifyAchievement } from "./modules/achievements/achievementNotifier";
 import { TextChannel } from "discord.js";
 import { checkFirstMessage,checkMessageMilestones, } from "./modules/achievements/achievementTracker";
+import { handleInteraction } from "./handlers/interactionHandler";
 
 dotenv.config();
 
@@ -89,36 +91,7 @@ client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
   try {
-    switch (interaction.commandName) {
-      case "balance":
-        await balanceCommand.execute(interaction);
-        break;
-
-      case "profile":
-        await profileCommand.execute(interaction);
-        break;
-
-      case "shop":
-        await shopCommand.execute(interaction);
-        break;
-
-      case "redeem":
-        await redeemCommand.execute(interaction);
-        break;
-
-      case "inventory":
-        await inventoryCommand.execute(interaction);
-        break;
-      
-      case "quest":
-        await questCommand.execute(interaction);
-        break;
-
-      case "quests":
-        await questsCommand.execute(interaction);
-        break;
-    }
-
+    await handleInteraction(interaction);
   } catch (error) {
     console.error("Interaction failed:", error);
 
