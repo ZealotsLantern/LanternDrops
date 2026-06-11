@@ -60,8 +60,6 @@ client.on("voiceStateUpdate", async (oldState, newState) => {
     }
 });
 client.on("interactionCreate", async (interaction) => {
-    if (!interaction.isChatInputCommand())
-        return;
     try {
         await (0, interactionHandler_1.handleInteraction)(interaction);
     }

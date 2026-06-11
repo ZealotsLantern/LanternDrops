@@ -88,8 +88,6 @@ client.on("voiceStateUpdate", async (oldState, newState) => {
 });
 
 client.on("interactionCreate", async (interaction) => {
-  if (!interaction.isChatInputCommand()) return;
-
   try {
     await handleInteraction(interaction);
   } catch (error) {

@@ -1,6 +1,12 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { getUser } from "../../database/repositories/userRepository";
-import { getTitleForLevel } from "../../database/repositories/levelRepository";
+import {
+  ChatInputCommandInteraction,
+  SlashCommandBuilder,
+} from "discord.js";
+
+import { getProfileData } from "../../modules/profile/profileData";
+import { buildProfileViewModel } from "../../modules/profile/profileViewModel";
+import { renderProfile } from "../../modules/profile/profileRenderer";
+import { createSharePrompt } from "../../modules/sharing/sharePrompt";
 
 export const data = new SlashCommandBuilder()
   .setName("profile")
@@ -12,26 +18,28 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  const user = await getUser(interaction.guild.id, interaction.user.id);
+  const profileData = await getProfileData(
+    interaction.guild.id,
+    interaction.user.id
+  );
 
-  if (!user) {
+  if (!profileData) {
     await interaction.reply({
-      content: "You do not have a profile yet. Send a message first to begin earning XP.",
-      ephemeral: true
+      content:
+        "You do not have a profile yet. Send a message first to begin earning XP.",
+      ephemeral: true,
     });
     return;
   }
 
-  const title = await getTitleForLevel(interaction.guild.id, user.level);
+  const viewModel = buildProfileViewModel(
+    profileData,
+    interaction.user.username
+  );
 
-  await interaction.reply({
-    content:
-      `🏮 **${interaction.user.username}'s Profile**\n\n` +
-      `**Title:** ${title?.title ?? "Wanderer"}\n` +
-      `**Level:** ${user.level}\n` +
-      `**XP:** ${user.xp}\n` +
-      `**Lumens:** ${user.lumens}\n` +
-      `**Reputation:** ${user.reputation}`,
-    ephemeral: true
-  });
+  const embed = renderProfile(viewModel);
+
+  await interaction.reply(
+    createSharePrompt("profile", interaction.user.id, embed)
+  );
 }
