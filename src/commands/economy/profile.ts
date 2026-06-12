@@ -7,6 +7,7 @@ import { getProfileData } from "../../modules/profile/profileData";
 import { buildProfileViewModel } from "../../modules/profile/profileViewModel";
 import { renderProfile } from "../../modules/profile/profileRenderer";
 import { createSharePrompt } from "../../modules/sharing/sharePrompt";
+import { CHANNELS } from "../../config/channels";
 
 export const data = new SlashCommandBuilder()
   .setName("profile")
@@ -40,6 +41,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = renderProfile(viewModel);
 
   await interaction.reply(
-    createSharePrompt("profile", interaction.user.id, embed)
+createSharePrompt(
+  "profile",
+  interaction.user.id,
+  embed,
+  CHANNELS.progression
+)
   );
 }

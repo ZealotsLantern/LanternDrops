@@ -7,6 +7,7 @@ const profileData_1 = require("../../modules/profile/profileData");
 const profileViewModel_1 = require("../../modules/profile/profileViewModel");
 const profileRenderer_1 = require("../../modules/profile/profileRenderer");
 const sharePrompt_1 = require("../../modules/sharing/sharePrompt");
+const channels_1 = require("../../config/channels");
 exports.data = new discord_js_1.SlashCommandBuilder()
     .setName("profile")
     .setDescription("View your community profile.");
@@ -25,5 +26,5 @@ async function execute(interaction) {
     }
     const viewModel = (0, profileViewModel_1.buildProfileViewModel)(profileData, interaction.user.username);
     const embed = (0, profileRenderer_1.renderProfile)(viewModel);
-    await interaction.reply((0, sharePrompt_1.createSharePrompt)("profile", interaction.user.id, embed));
+    await interaction.reply((0, sharePrompt_1.createSharePrompt)("profile", interaction.user.id, embed, channels_1.CHANNELS.progression));
 }
