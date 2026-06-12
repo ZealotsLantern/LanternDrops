@@ -44,6 +44,7 @@ const questsCommand = __importStar(require("./quests/quests"));
 const testAchievementCommand = __importStar(require("./admin/testAchievement"));
 const testProgressCommand = __importStar(require("./admin/testProgress"));
 const testLevelCommand = __importStar(require("./admin/testLevel"));
+const resetAchievementCommand = __importStar(require("./admin/resetAchievement"));
 exports.commands = new Map([
     [balanceCommand.data.name, balanceCommand],
     [profileCommand.data.name, profileCommand],
@@ -55,5 +56,6 @@ exports.commands = new Map([
     [testAchievementCommand.data.name, testAchievementCommand],
     [testProgressCommand.data.name, testProgressCommand],
     [testLevelCommand.data.name, testLevelCommand],
+    [resetAchievementCommand.data.name, resetAchievementCommand],
 ]);
 exports.commandData = Array.from(exports.commands.values()).map((command) => command.data.toJSON());

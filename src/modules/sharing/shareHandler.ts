@@ -7,7 +7,8 @@ import { createDisabledShareComponents } from "./sharePrompt";
 import { CHANNELS } from "../../config/channels";
 
 export async function handleShareButton(interaction: ButtonInteraction) {
-  const [action, contentType, ownerId] = interaction.customId.split(":");
+const [action, contentType, ownerId, targetChannelId] =
+  interaction.customId.split(":");
 
   if (!action.startsWith("share")) {
     return false;
@@ -42,20 +43,12 @@ export async function handleShareButton(interaction: ButtonInteraction) {
 
 let channel = interaction.channel;
 
-if (
-  CHANNELS.progression &&
-  interaction.guild
-) {
-  const progressionChannel =
-    await interaction.guild.channels.fetch(
-      CHANNELS.progression
-    );
+if (targetChannelId) {
+  const targetChannel =
+    await interaction.client.channels.fetch(targetChannelId);
 
-  if (
-    progressionChannel &&
-    progressionChannel.isSendable()
-  ) {
-    channel = progressionChannel;
+  if (targetChannel && targetChannel.isSendable()) {
+    channel = targetChannel;
   }
 }
 
@@ -73,13 +66,9 @@ await channel.send({
   embeds: [embed],
 });
 
-    await interaction.update({
-      content: "Shared publicly.",
-      components: createDisabledShareComponents(),
-    });
+await interaction.update({
+  content: "Shared publicly.",
+  components: createDisabledShareComponents(),
+});
 
-    return true;
-  }
-
-  return false;
-}
+return true;

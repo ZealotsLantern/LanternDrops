@@ -54,7 +54,7 @@ const achievement = await checkFirstMessage(
 );
 
     if (achievement && message.channel instanceof TextChannel) {
-      await notifyAchievement(message.channel, achievement);
+      await notifyAchievement(message.channel, achievement, message.author);
     }
 
 const messageMilestone = await checkMessageMilestones(
@@ -63,7 +63,7 @@ const messageMilestone = await checkMessageMilestones(
 );
 
 if (messageMilestone && message.channel instanceof TextChannel) {
-  await notifyAchievement(message.channel, messageMilestone);
+    await notifyAchievement(message.channel, messageMilestone, message.author);
 }
 
   } catch (error) {

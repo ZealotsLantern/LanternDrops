@@ -4,6 +4,7 @@ exports.data = void 0;
 exports.execute = execute;
 const discord_js_1 = require("discord.js");
 const achievementProgress_1 = require("../../modules/achievements/achievementProgress");
+const achievementNotifier_1 = require("../../modules/achievements/achievementNotifier");
 exports.data = new discord_js_1.SlashCommandBuilder()
     .setName("test-progress")
     .setDescription("Admin test: increment achievement progress for yourself.")
@@ -33,6 +34,9 @@ async function execute(interaction) {
     const target = interaction.options.getInteger("target", true);
     const achievement = await (0, achievementProgress_1.incrementAchievementProgress)(interaction.guild.id, interaction.user.id, code, amount, target);
     if (achievement) {
+        if (interaction.channel instanceof discord_js_1.TextChannel) {
+            await (0, achievementNotifier_1.notifyAchievement)(interaction.channel, achievement, interaction.user);
+        }
         await interaction.reply({
             content: `✅ Progress test completed and achievement unlocked:\n\n` +
                 `🏆 **${achievement.name}**\n` +

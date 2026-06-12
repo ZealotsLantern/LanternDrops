@@ -3,9 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.handleShareButton = handleShareButton;
 const discord_js_1 = require("discord.js");
 const sharePrompt_1 = require("./sharePrompt");
-const channels_1 = require("../../config/channels");
 async function handleShareButton(interaction) {
-    const [action, contentType, ownerId] = interaction.customId.split(":");
+    const [action, contentType, ownerId, targetChannelId] = interaction.customId.split(":");
     if (!action.startsWith("share")) {
         return false;
     }
@@ -33,12 +32,10 @@ async function handleShareButton(interaction) {
             return true;
         }
         let channel = interaction.channel;
-        if (channels_1.CHANNELS.progression &&
-            interaction.guild) {
-            const progressionChannel = await interaction.guild.channels.fetch(channels_1.CHANNELS.progression);
-            if (progressionChannel &&
-                progressionChannel.isSendable()) {
-                channel = progressionChannel;
+        if (targetChannelId) {
+            const targetChannel = await interaction.client.channels.fetch(targetChannelId);
+            if (targetChannel && targetChannel.isSendable()) {
+                channel = targetChannel;
             }
         }
         if (!channel || !channel.isSendable()) {
@@ -58,5 +55,4 @@ async function handleShareButton(interaction) {
         });
         return true;
     }
-    return false;
 }

@@ -2,9 +2,11 @@ import {
   ChatInputCommandInteraction,
   PermissionFlagsBits,
   SlashCommandBuilder,
+  TextChannel,
 } from "discord.js";
 
 import { incrementAchievementProgress } from "../../modules/achievements/achievementProgress";
+import { notifyAchievement } from "../../modules/achievements/achievementNotifier";
 
 export const data = new SlashCommandBuilder()
   .setName("test-progress")
@@ -51,6 +53,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   );
 
   if (achievement) {
+
+if (interaction.channel instanceof TextChannel) {
+  await notifyAchievement(
+    interaction.channel,
+    achievement,
+    interaction.user
+  );
+}
+
     await interaction.reply({
       content:
         `✅ Progress test completed and achievement unlocked:\n\n` +

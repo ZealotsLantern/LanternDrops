@@ -6,6 +6,9 @@ import { awardLumensForXP } from "../economy/lumensService";
 import { incrementQuestsByCategory } from "../quests/questService";
 import { awardQuestRewards } from "../quests/questRewards";
 import { checkLevelMilestones } from "../achievements/achievementTracker";
+import { CHANNELS } from "../../config/channels";
+import { sendSharePromptDM } from "../sharing/shareDelivery";
+import { renderLevelUp } from "../profile/levelUpRenderer";
 
 const cooldowns = new Map<string, number>();
 
@@ -75,13 +78,25 @@ for (const questResult of questResults) {
     const title = await getTitleForLevel(guildId, newLevel);
     await checkLevelMilestones(guildId, userId, newLevel);
 
-    if (message.channel.isSendable()) {
-      await message.channel.send(
-        `🌟 Congratulations ${message.author}!\n\n` +
-        `You have reached **Level ${newLevel}**!\n\n` +
-        `🏮 New Title: **${title?.title ?? "Wanderer"}**`
-      );
-    }
+const levelUpEmbed = renderLevelUp(
+  message.author.username,
+  newLevel,
+  title?.title ?? "Wanderer"
+);
+
+const dmSent = await sendSharePromptDM(
+  message.author,
+  "level",
+  levelUpEmbed,
+  CHANNELS.progression
+);
+
+if (!dmSent && message.channel.isSendable()) {
+  await message.channel.send(
+    `${message.author}, you leveled up to **Level ${newLevel}**! ` +
+    `I could not DM you a share prompt.`
+  );
+}
   }
 
   cooldowns.set(cooldownKey, now);

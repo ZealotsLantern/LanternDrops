@@ -38,11 +38,11 @@ client.on("messageCreate", async (message) => {
         await (0, xpService_1.handleMessageXP)(message);
         const achievement = await (0, achievementTracker_1.checkFirstMessage)(message.guild.id, message.author.id);
         if (achievement && message.channel instanceof discord_js_2.TextChannel) {
-            await (0, achievementNotifier_1.notifyAchievement)(message.channel, achievement);
+            await (0, achievementNotifier_1.notifyAchievement)(message.channel, achievement, message.author);
         }
         const messageMilestone = await (0, achievementTracker_1.checkMessageMilestones)(message.guild.id, message.author.id);
         if (messageMilestone && message.channel instanceof discord_js_2.TextChannel) {
-            await (0, achievementNotifier_1.notifyAchievement)(message.channel, messageMilestone);
+            await (0, achievementNotifier_1.notifyAchievement)(message.channel, messageMilestone, message.author);
         }
     }
     catch (error) {
