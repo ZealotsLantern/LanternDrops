@@ -55,4 +55,5 @@ async function handleShareButton(interaction) {
         });
         return true;
     }
+    return false;
 }

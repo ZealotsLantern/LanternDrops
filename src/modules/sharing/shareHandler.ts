@@ -72,3 +72,7 @@ await interaction.update({
 });
 
 return true;
+}
+
+return false;
+}

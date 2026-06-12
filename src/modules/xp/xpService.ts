@@ -9,6 +9,7 @@ import { checkLevelMilestones } from "../achievements/achievementTracker";
 import { CHANNELS } from "../../config/channels";
 import { sendSharePromptDM } from "../sharing/shareDelivery";
 import { renderLevelUp } from "../profile/levelUpRenderer";
+import { renderQuestComplete } from "../quests/questRenderer";
 
 const cooldowns = new Map<string, number>();
 
@@ -54,21 +55,31 @@ const questResults = await incrementQuestsByCategory(
 );
 
 for (const questResult of questResults) {
-  if (questResult.completedNow && message.channel.isSendable()) {
+  if (questResult.completedNow) {
     await awardQuestRewards(
       guildId,
       userId,
       questResult.quest
     );
 
-    await message.channel.send(
-      `📜 **Quest Complete!**\n\n` +
-      `**${questResult.quest.name}**\n` +
-      `${questResult.quest.description}\n\n` +
-      `Reward:\n` +
-      `+${questResult.quest.rewardXP} XP\n` +
-      `+${questResult.quest.rewardLumens} Lumens`
+    const questEmbed = renderQuestComplete(
+      message.author.username,
+      questResult.quest
     );
+
+    const dmSent = await sendSharePromptDM(
+      message.author,
+      "quest",
+      questEmbed,
+      CHANNELS.progression
+    );
+
+    if (!dmSent && message.channel.isSendable()) {
+      await message.channel.send(
+        `${message.author}, you completed **${questResult.quest.name}**! ` +
+        `I could not DM you a share prompt.`
+      );
+    }
   }
 }
 

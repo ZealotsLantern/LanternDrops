@@ -11,6 +11,7 @@ const achievementTracker_1 = require("../achievements/achievementTracker");
 const channels_1 = require("../../config/channels");
 const shareDelivery_1 = require("../sharing/shareDelivery");
 const levelUpRenderer_1 = require("../profile/levelUpRenderer");
+const questRenderer_1 = require("../quests/questRenderer");
 const cooldowns = new Map();
 const COOLDOWN_MS = 60_000;
 const MIN_XP = 10;
@@ -41,14 +42,14 @@ async function handleMessageXP(message) {
     const lumensAmount = await (0, lumensService_1.awardLumensForXP)(guildId, userId, xpAmount);
     const questResults = await (0, questService_1.incrementQuestsByCategory)(guildId, userId, "COMMUNITY", 1);
     for (const questResult of questResults) {
-        if (questResult.completedNow && message.channel.isSendable()) {
+        if (questResult.completedNow) {
             await (0, questRewards_1.awardQuestRewards)(guildId, userId, questResult.quest);
-            await message.channel.send(`📜 **Quest Complete!**\n\n` +
-                `**${questResult.quest.name}**\n` +
-                `${questResult.quest.description}\n\n` +
-                `Reward:\n` +
-                `+${questResult.quest.rewardXP} XP\n` +
-                `+${questResult.quest.rewardLumens} Lumens`);
+            const questEmbed = (0, questRenderer_1.renderQuestComplete)(message.author.username, questResult.quest);
+            const dmSent = await (0, shareDelivery_1.sendSharePromptDM)(message.author, "quest", questEmbed, channels_1.CHANNELS.progression);
+            if (!dmSent && message.channel.isSendable()) {
+                await message.channel.send(`${message.author}, you completed **${questResult.quest.name}**! ` +
+                    `I could not DM you a share prompt.`);
+            }
         }
     }
     const newLevel = await (0, levelService_1.checkLevelUp)(guildId, userId);
