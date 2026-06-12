@@ -17,6 +17,8 @@ import * as testAchievementCommand from "./admin/testAchievement";
 import * as testProgressCommand from "./admin/testProgress";
 import * as testLevelCommand from "./admin/testLevel";
 import * as resetAchievementCommand from "./admin/resetAchievement";
+import * as testQuestCommand from "./admin/testQuest";
+import * as testLevelUpCommand from "./admin/testLevelUp";
 
 export type BotCommand = {
   data: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder;
@@ -35,6 +37,8 @@ export const commands = new Map<string, BotCommand>([
   [testProgressCommand.data.name, testProgressCommand],
   [testLevelCommand.data.name, testLevelCommand],
   [resetAchievementCommand.data.name, resetAchievementCommand],
+[testQuestCommand.data.name, testQuestCommand],
+[testLevelUpCommand.data.name, testLevelUpCommand],
 ]);
 
 export const commandData = Array.from(commands.values()).map((command) =>
