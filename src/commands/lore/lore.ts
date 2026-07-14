@@ -19,6 +19,18 @@ import {
   LoreCaseStatus,
 } from "../../modules/lore/loreCaseTypes";
 
+const FINAL_LORE_CASE_STATUSES = [
+  "ARCHIVED",
+  "UNRESOLVED",
+  "CONTINUED",
+  "MERGED",
+  "DISMISSED",
+];
+
+function isFinalLoreCaseStatus(status: string): boolean {
+  return FINAL_LORE_CASE_STATUSES.includes(status);
+}
+
 export const data = new SlashCommandBuilder()
   .setName("lore")
   .setDescription("Discover, develop, and preserve Lantern lore cases.")
@@ -390,16 +402,26 @@ async function handleStageEntry(
 
   const loreCase = await getLoreCaseByNumber(interaction.guild.id, caseNumber);
 
-  if (!loreCase) {
-    await interaction.reply({
-      content: `No lore case found for #${caseNumber}.`,
-      flags: MessageFlags.Ephemeral,
-    });
+if (!loreCase) {
+  await interaction.reply({
+    content: `No lore case found for #${caseNumber}.`,
+    flags: MessageFlags.Ephemeral,
+  });
 
-    return;
-  }
+  return;
+}
 
-  await addLoreCaseEntry({
+if (isFinalLoreCaseStatus(loreCase.status)) {
+  await interaction.reply({
+    content:
+      `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new relay entries.`,
+    flags: MessageFlags.Ephemeral,
+  });
+
+  return;
+}
+
+await addLoreCaseEntry({
     loreCaseId: loreCase.id,
     guildId: interaction.guild.id,
     entryType: options.entryType,
