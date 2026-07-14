@@ -2,6 +2,7 @@ import {
   ChatInputCommandInteraction,
   SlashCommandOptionsOnlyBuilder,
   SlashCommandBuilder,
+  SlashCommandSubcommandsOnlyBuilder,
 } from "discord.js";
 
 import * as balanceCommand from "./economy/balance";
@@ -12,6 +13,7 @@ import * as inventoryCommand from "./economy/inventory";
 
 import * as questCommand from "./quests/quest";
 import * as questsCommand from "./quests/quests";
+import * as loreCommand from "./lore/lore";
 
 import * as testAchievementCommand from "./admin/testAchievement";
 import * as testProgressCommand from "./admin/testProgress";
@@ -21,7 +23,10 @@ import * as testQuestCommand from "./admin/testQuest";
 import * as testLevelUpCommand from "./admin/testLevelUp";
 
 export type BotCommand = {
-  data: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder;
+  data:
+    | SlashCommandBuilder
+    | SlashCommandOptionsOnlyBuilder
+    | SlashCommandSubcommandsOnlyBuilder;
   execute: (interaction: ChatInputCommandInteraction) => Promise<void>;
 };
 
@@ -33,6 +38,7 @@ export const commands = new Map<string, BotCommand>([
   [inventoryCommand.data.name, inventoryCommand],
   [questCommand.data.name, questCommand],
   [questsCommand.data.name, questsCommand],
+  [loreCommand.data.name, loreCommand],
   [testAchievementCommand.data.name, testAchievementCommand],
   [testProgressCommand.data.name, testProgressCommand],
   [testLevelCommand.data.name, testLevelCommand],
