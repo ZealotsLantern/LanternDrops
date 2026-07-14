@@ -5,17 +5,23 @@ import {
 } from "discord.js";
 
 import {
+  addLoreCaseEntry,
   createLoreCase,
   getLoreCaseByNumber,
   getLoreCaseEntries,
   listLoreCases,
+  updateLoreCaseStatus,
 } from "../../modules/lore/loreCaseService";
 
-import { isLoreCaseStatus } from "../../modules/lore/loreCaseTypes";
+import {
+  isLoreCaseStatus,
+  LoreCaseEntryType,
+  LoreCaseStatus,
+} from "../../modules/lore/loreCaseTypes";
 
 export const data = new SlashCommandBuilder()
   .setName("lore")
-  .setDescription("Discover, view, and follow Lantern lore cases.")
+  .setDescription("Discover, develop, and preserve Lantern lore cases.")
   .addSubcommand((subcommand) =>
     subcommand
       .setName("discover")
@@ -47,6 +53,140 @@ export const data = new SlashCommandBuilder()
           .setDescription("Optional source URL.")
           .setRequired(false)
           .setMaxLength(500)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("verify")
+      .setDescription("Scout step: verify a lore case source or context.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("verification")
+          .setDescription("What source or context was confirmed?")
+          .setRequired(true)
+          .setMaxLength(1000)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("source")
+          .setDescription("Optional source URL.")
+          .setRequired(false)
+          .setMaxLength(500)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("record")
+      .setDescription("Chronicler step: preserve the official case record.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("record")
+          .setDescription("The preserved facts, context, and open questions.")
+          .setRequired(true)
+          .setMaxLength(1500)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("interpret")
+      .setDescription("Scholar step: add an interpretation or theory.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("interpretation")
+          .setDescription("What might this case mean?")
+          .setRequired(true)
+          .setMaxLength(1500)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("explain")
+      .setDescription("Guide step: create a plain-language summary.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("summary")
+          .setDescription("A clear explanation for regular members.")
+          .setRequired(true)
+          .setMaxLength(1000)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("introduce")
+      .setDescription("Host step: introduce a case to newcomers.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("intro")
+          .setDescription("A warm newcomer-friendly introduction.")
+          .setRequired(true)
+          .setMaxLength(1000)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
+      .setName("close")
+      .setDescription("Watcher step: mark a lore case as archived or unresolved.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("status")
+          .setDescription("The final case status.")
+          .setRequired(true)
+          .addChoices(
+            { name: "Archived", value: "ARCHIVED" },
+            { name: "Unresolved", value: "UNRESOLVED" },
+            { name: "Continued", value: "CONTINUED" },
+            { name: "Merged", value: "MERGED" },
+            { name: "Dismissed", value: "DISMISSED" }
+          )
+      )
+      .addStringOption((option) =>
+        option
+          .setName("resolution")
+          .setDescription("Why is the case being closed or continued?")
+          .setRequired(true)
+          .setMaxLength(1000)
       )
   )
   .addSubcommand((subcommand) =>
@@ -103,6 +243,66 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
+if (subcommand === "verify" || subcommand === "verification") {
+  await handleStageEntry(interaction, {
+    contentOptionName: "verification",
+    entryType: "VERIFICATION",
+    nextStatus: "VERIFIED",
+    successVerb: "verified",
+    roleName: "Scout",
+  });
+  return;
+}
+
+  if (subcommand === "record") {
+    await handleStageEntry(interaction, {
+      contentOptionName: "record",
+      entryType: "RECORD",
+      nextStatus: "RECORDED",
+      successVerb: "recorded",
+      roleName: "Chronicler",
+    });
+    return;
+  }
+
+  if (subcommand === "interpret") {
+    await handleStageEntry(interaction, {
+      contentOptionName: "interpretation",
+      entryType: "INTERPRETATION",
+      nextStatus: "UNDER_INTERPRETATION",
+      successVerb: "placed under interpretation",
+      roleName: "Scholar",
+    });
+    return;
+  }
+
+  if (subcommand === "explain") {
+    await handleStageEntry(interaction, {
+      contentOptionName: "summary",
+      entryType: "EXPLANATION",
+      nextStatus: "EXPLAINED",
+      successVerb: "explained",
+      roleName: "Guide",
+    });
+    return;
+  }
+
+  if (subcommand === "introduce") {
+    await handleStageEntry(interaction, {
+      contentOptionName: "intro",
+      entryType: "INTRODUCTION",
+      nextStatus: "INTRODUCED",
+      successVerb: "introduced",
+      roleName: "Host",
+    });
+    return;
+  }
+
+  if (subcommand === "close") {
+    await handleClose(interaction);
+    return;
+  }
+
   if (subcommand === "case") {
     await handleCase(interaction);
     return;
@@ -113,14 +313,14 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await interaction.reply({
-    content: "Unknown lore command.",
-    flags: MessageFlags.Ephemeral,
-  });
+await interaction.reply({
+  content: `Unknown lore command: \`${subcommand}\``,
+  flags: MessageFlags.Ephemeral,
+});
 }
 
 async function handleDiscover(interaction: ChatInputCommandInteraction) {
-  if (!interaction.guild || !interaction.channel) {
+  if (!interaction.guild) {
     return;
   }
 
@@ -144,7 +344,7 @@ async function handleDiscover(interaction: ChatInputCommandInteraction) {
     discovery,
     shortSummary: summary,
     sourceUrl: source,
-    discordChannelId: interaction.channel.id,
+    discordChannelId: interaction.channel?.id,
     createdByDiscordId: interaction.user.id,
   });
 
@@ -152,6 +352,152 @@ async function handleDiscover(interaction: ChatInputCommandInteraction) {
     `📜 **Lore Case #${loreCase.caseNumber}: ${loreCase.title}**\n\n` +
       `Status: \`${loreCase.status}\`\n\n` +
       `A raw discovery has been preserved for verification.\n\n` +
+      `The flame remembers.`
+  );
+}
+
+type StageEntryOptions = {
+  contentOptionName: string;
+  entryType: LoreCaseEntryType;
+  nextStatus: LoreCaseStatus;
+  successVerb: string;
+  roleName: string;
+};
+
+async function handleStageEntry(
+  interaction: ChatInputCommandInteraction,
+  options: StageEntryOptions
+) {
+  if (!interaction.guild) {
+    return;
+  }
+
+  const caseNumber = interaction.options.getInteger("number", true);
+  const content = interaction.options
+    .getString(options.contentOptionName, true)
+    .trim();
+
+  const source = interaction.options.getString("source")?.trim();
+
+  if (content.length === 0) {
+    await interaction.reply({
+      content: "🔥 This lore entry cannot be empty.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  const loreCase = await getLoreCaseByNumber(interaction.guild.id, caseNumber);
+
+  if (!loreCase) {
+    await interaction.reply({
+      content: `No lore case found for #${caseNumber}.`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  await addLoreCaseEntry({
+    loreCaseId: loreCase.id,
+    guildId: interaction.guild.id,
+    entryType: options.entryType,
+    content,
+    sourceUrl: source,
+    discordChannelId: interaction.channel?.id,
+    createdByDiscordId: interaction.user.id,
+  });
+
+  const updatedCase = await updateLoreCaseStatus({
+    loreCaseId: loreCase.id,
+    guildId: interaction.guild.id,
+    status: options.nextStatus,
+  });
+
+  await interaction.reply(
+    `📜 **Lore Case #${loreCase.caseNumber}: ${loreCase.title}**\n\n` +
+      `${options.roleName} contribution added.\n` +
+      `Case ${options.successVerb}.\n\n` +
+      `Status: \`${updatedCase?.status ?? options.nextStatus}\`\n\n` +
+      `The flame remembers.`
+  );
+}
+
+async function handleClose(interaction: ChatInputCommandInteraction) {
+  if (!interaction.guild) {
+    return;
+  }
+
+  const caseNumber = interaction.options.getInteger("number", true);
+  const rawStatus = interaction.options.getString("status", true).trim();
+  const resolution = interaction.options.getString("resolution", true).trim();
+
+  if (!isLoreCaseStatus(rawStatus)) {
+    await interaction.reply({
+      content: "Invalid lore case status.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  const finalStatus = rawStatus;
+
+  if (
+    !["ARCHIVED", "UNRESOLVED", "CONTINUED", "MERGED", "DISMISSED"].includes(
+      finalStatus
+    )
+  ) {
+    await interaction.reply({
+      content:
+        "Lore cases can only be closed as ARCHIVED, UNRESOLVED, CONTINUED, MERGED, or DISMISSED.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  if (resolution.length === 0) {
+    await interaction.reply({
+      content: "🔥 Please include a resolution note.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  const loreCase = await getLoreCaseByNumber(interaction.guild.id, caseNumber);
+
+  if (!loreCase) {
+    await interaction.reply({
+      content: `No lore case found for #${caseNumber}.`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  await addLoreCaseEntry({
+    loreCaseId: loreCase.id,
+    guildId: interaction.guild.id,
+    entryType: "RESOLUTION",
+    content: resolution,
+    discordChannelId: interaction.channel?.id,
+    createdByDiscordId: interaction.user.id,
+  });
+
+  const updatedCase = await updateLoreCaseStatus({
+    loreCaseId: loreCase.id,
+    guildId: interaction.guild.id,
+    status: finalStatus,
+    closedByDiscordId: interaction.user.id,
+  });
+
+  await interaction.reply(
+    `📜 **Lore Case #${loreCase.caseNumber}: ${loreCase.title}**\n\n` +
+      `Watcher resolution added.\n` +
+      `Final Status: \`${updatedCase?.status ?? finalStatus}\`\n\n` +
       `The flame remembers.`
   );
 }
@@ -177,7 +523,7 @@ async function handleCase(interaction: ChatInputCommandInteraction) {
   const entries = await getLoreCaseEntries(interaction.guild.id, loreCase.id);
 
   const entryPreview = entries
-    .slice(-5)
+    .slice(-8)
     .map(
       (entry) =>
         `• \`${entry.entryType}\` — ${entry.content.slice(0, 180)}${
@@ -201,20 +547,19 @@ async function handleList(interaction: ChatInputCommandInteraction) {
 
   const rawStatus = interaction.options.getString("status")?.trim();
 
-if (rawStatus && !isLoreCaseStatus(rawStatus)) {
-  await interaction.reply({
-    content: "Invalid lore case status.",
-    flags: MessageFlags.Ephemeral,
-  });
+  if (rawStatus && !isLoreCaseStatus(rawStatus)) {
+    await interaction.reply({
+      content: "Invalid lore case status.",
+      flags: MessageFlags.Ephemeral,
+    });
 
-  return;
-}
+    return;
+  }
 
-const status = rawStatus && isLoreCaseStatus(rawStatus)
-  ? rawStatus
-  : undefined;
+  const status =
+    rawStatus && isLoreCaseStatus(rawStatus) ? rawStatus : undefined;
 
-const cases = await listLoreCases(interaction.guild.id, status, 10);
+  const cases = await listLoreCases(interaction.guild.id, status, 10);
 
   if (cases.length === 0) {
     await interaction.reply({
