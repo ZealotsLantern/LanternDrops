@@ -171,6 +171,32 @@ export const data = new SlashCommandBuilder()
   )
   .addSubcommand((subcommand) =>
     subcommand
+      .setName("note")
+      .setDescription("Add a neutral note without changing the case status.")
+      .addIntegerOption((option) =>
+        option
+          .setName("number")
+          .setDescription("The lore case number.")
+          .setRequired(true)
+          .setMinValue(1)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("note")
+          .setDescription("A neutral note, correction, reminder, or related detail.")
+          .setRequired(true)
+          .setMaxLength(1000)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("source")
+          .setDescription("Optional source URL.")
+          .setRequired(false)
+          .setMaxLength(500)
+      )
+  )
+  .addSubcommand((subcommand) =>
+    subcommand
       .setName("close")
       .setDescription("Watcher step: mark a lore case as archived or unresolved.")
       .addIntegerOption((option) =>
@@ -310,6 +336,11 @@ if (subcommand === "verify" || subcommand === "verification") {
     return;
   }
 
+  if (subcommand === "note") {
+    await handleNote(interaction);
+    return;
+  }
+
   if (subcommand === "close") {
     await handleClose(interaction);
     return;
@@ -364,6 +395,53 @@ async function handleDiscover(interaction: ChatInputCommandInteraction) {
     `📜 **Lore Case #${loreCase.caseNumber}: ${loreCase.title}**\n\n` +
       `Status: \`${loreCase.status}\`\n\n` +
       `A raw discovery has been preserved for verification.\n\n` +
+      `The flame remembers.`
+  );
+}
+
+async function handleNote(interaction: ChatInputCommandInteraction) {
+  if (!interaction.guild) {
+    return;
+  }
+
+  const caseNumber = interaction.options.getInteger("number", true);
+  const note = interaction.options.getString("note", true).trim();
+  const source = interaction.options.getString("source")?.trim();
+
+  if (note.length === 0) {
+    await interaction.reply({
+      content: "🔥 This note cannot be empty.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  const loreCase = await getLoreCaseByNumber(interaction.guild.id, caseNumber);
+
+  if (!loreCase) {
+    await interaction.reply({
+      content: `No lore case found for #${caseNumber}.`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  await addLoreCaseEntry({
+    loreCaseId: loreCase.id,
+    guildId: interaction.guild.id,
+    entryType: "NOTE",
+    content: note,
+    sourceUrl: source,
+    discordChannelId: interaction.channel?.id,
+    createdByDiscordId: interaction.user.id,
+  });
+
+  await interaction.reply(
+    `📝 **Lore Case #${loreCase.caseNumber}: ${loreCase.title}**\n\n` +
+      `A neutral note has been added.\n\n` +
+      `Status remains: \`${loreCase.status}\`\n\n` +
       `The flame remembers.`
   );
 }
