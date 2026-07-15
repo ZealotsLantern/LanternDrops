@@ -1,5 +1,6 @@
 import {
   ChatInputCommandInteraction,
+  GuildMember,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -19,6 +20,11 @@ import {
   LoreCaseStatus,
 } from "../../modules/lore/loreCaseTypes";
 
+import {
+  canCloseLoreCase,
+  canManageLoreRelay,
+} from "../../modules/lore/lorePermissions";
+
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
   "UNRESOLVED",
@@ -26,6 +32,80 @@ const FINAL_LORE_CASE_STATUSES = [
   "MERGED",
   "DISMISSED",
 ];
+
+function getGuildMember(interaction: ChatInputCommandInteraction): GuildMember | null {
+  if (interaction.member instanceof GuildMember) {
+    return interaction.member;
+  }
+
+  return null;
+}
+
+async function requireLoreRelayPermission(
+  interaction: ChatInputCommandInteraction
+): Promise<boolean> {
+  if (!interaction.guild) {
+    return false;
+  }
+
+  const member = getGuildMember(interaction);
+
+  if (!member) {
+    await interaction.reply({
+      content: "Unable to confirm your server permissions.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  const allowed = await canManageLoreRelay(interaction.guild.id, member);
+
+  if (!allowed) {
+    await interaction.reply({
+      content:
+        "🔥 This lore action is reserved for trusted lore helpers, moderators, stewards, or founders.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  return true;
+}
+
+async function requireLoreClosePermission(
+  interaction: ChatInputCommandInteraction
+): Promise<boolean> {
+  if (!interaction.guild) {
+    return false;
+  }
+
+  const member = getGuildMember(interaction);
+
+  if (!member) {
+    await interaction.reply({
+      content: "Unable to confirm your server permissions.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  const allowed = await canCloseLoreCase(interaction.guild.id, member);
+
+  if (!allowed) {
+    await interaction.reply({
+      content:
+        "🔥 Closing lore cases is reserved for moderators, stewards, or founders.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  return true;
+}
 
 function isFinalLoreCaseStatus(status: string): boolean {
   return FINAL_LORE_CASE_STATUSES.includes(status);
@@ -282,6 +362,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
 if (subcommand === "verify" || subcommand === "verification") {
+  if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
   await handleStageEntry(interaction, {
     contentOptionName: "verification",
     entryType: "VERIFICATION",
@@ -293,6 +377,10 @@ if (subcommand === "verify" || subcommand === "verification") {
 }
 
   if (subcommand === "record") {
+ if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
     await handleStageEntry(interaction, {
       contentOptionName: "record",
       entryType: "RECORD",
@@ -304,6 +392,10 @@ if (subcommand === "verify" || subcommand === "verification") {
   }
 
   if (subcommand === "interpret") {
+ if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
     await handleStageEntry(interaction, {
       contentOptionName: "interpretation",
       entryType: "INTERPRETATION",
@@ -315,6 +407,10 @@ if (subcommand === "verify" || subcommand === "verification") {
   }
 
   if (subcommand === "explain") {
+ if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
     await handleStageEntry(interaction, {
       contentOptionName: "summary",
       entryType: "EXPLANATION",
@@ -326,6 +422,10 @@ if (subcommand === "verify" || subcommand === "verification") {
   }
 
   if (subcommand === "introduce") {
+ if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
     await handleStageEntry(interaction, {
       contentOptionName: "intro",
       entryType: "INTRODUCTION",
@@ -337,11 +437,19 @@ if (subcommand === "verify" || subcommand === "verification") {
   }
 
   if (subcommand === "note") {
+ if (!(await requireLoreRelayPermission(interaction))) {
+    return;
+  }
+
     await handleNote(interaction);
     return;
   }
 
   if (subcommand === "close") {
+ if (!(await requireLoreClosePermission(interaction))) {
+    return;
+  }
+
     await handleClose(interaction);
     return;
   }
