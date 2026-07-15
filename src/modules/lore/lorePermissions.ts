@@ -1,51 +1,55 @@
 import { GuildMember } from "discord.js";
-import { getGuildPermissions } from "../../database/repositories/permissionRepository";
+import {
+  getGuildLoreRolePermissions,
+  LoreRole,
+} from "../../database/repositories/loreRolePermissionRepository";
 
-type PermissionGroup = "founder" | "steward" | "moderator" | "member";
-
-const LORE_RELAY_GROUPS: PermissionGroup[] = [
-  "founder",
-  "steward",
-  "moderator",
-];
-
-const LORE_CLOSE_GROUPS: PermissionGroup[] = [
-  "founder",
-  "steward",
-  "moderator",
-];
-
-export async function canManageLoreRelay(
-  guildId: string,
-  member: GuildMember
-): Promise<boolean> {
-  return memberHasPermissionGroup(guildId, member, LORE_RELAY_GROUPS);
-}
-
-export async function canCloseLoreCase(
-  guildId: string,
-  member: GuildMember
-): Promise<boolean> {
-  return memberHasPermissionGroup(guildId, member, LORE_CLOSE_GROUPS);
-}
-
-async function memberHasPermissionGroup(
+export async function canPerformLoreAction(
   guildId: string,
   member: GuildMember,
-  allowedGroups: PermissionGroup[]
+  allowedLoreRoles: LoreRole[]
 ): Promise<boolean> {
   if (member.permissions.has("Administrator")) {
     return true;
   }
 
-  const guildPermissions = await getGuildPermissions(guildId);
-
+  const permissions = await getGuildLoreRolePermissions(guildId);
   const memberRoleIds = new Set(member.roles.cache.map((role) => role.id));
 
-  return guildPermissions.some((permission) => {
+  return permissions.some((permission) => {
     return (
       memberRoleIds.has(permission.role_id) &&
-      allowedGroups.includes(permission.permission_group)
+      allowedLoreRoles.includes(permission.lore_role)
     );
   });
+}
+
+export async function canPerformWatcherLoreAction(
+  guildId: string,
+  member: GuildMember
+): Promise<boolean> {
+  return canPerformLoreAction(guildId, member, ["watcher"]);
+}
+
+/**
+ * Temporary compatibility wrapper for the older /lore command implementation.
+ *
+ * This intentionally limits old relay checks to Watcher/Admin until lore.ts
+ * is patched with command-specific role checks.
+ */
+export async function canManageLoreRelay(
+  guildId: string,
+  member: GuildMember
+): Promise<boolean> {
+  return canPerformWatcherLoreAction(guildId, member);
+}
+
+/**
+ * Temporary compatibility wrapper for the older /lore command implementation.
+ */
+export async function canCloseLoreCase(
+  guildId: string,
+  member: GuildMember
+): Promise<boolean> {
+  return canPerformWatcherLoreAction(guildId, member);
 }
