@@ -486,14 +486,21 @@ if (subcommand === "verify" || subcommand === "verification") {
     return;
   }
 
-  if (subcommand === "note") {
- if (!(await requireLoreRelayPermission(interaction))) {
+
+if (subcommand === "note") {
+  if (
+    !(await requireLorePermission(
+      interaction,
+      ["wanderer", "seeker", "chronicler"],
+      "🔥 Only Wanderers, Seekers, or Chroniclers may add lore notes."
+    ))
+  ) {
     return;
   }
 
-    await handleNote(interaction);
-    return;
-  }
+  await handleNote(interaction);
+  return;
+}
 
   if (subcommand === "close") {
  if (!(await requireLoreClosePermission(interaction))) {
