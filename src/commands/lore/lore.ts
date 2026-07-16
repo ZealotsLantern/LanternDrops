@@ -25,6 +25,9 @@ import {
   canManageLoreRelay,
 } from "../../modules/lore/lorePermissions";
 
+import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
+import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
+
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
   "UNRESOLVED",
@@ -39,6 +42,44 @@ function getGuildMember(interaction: ChatInputCommandInteraction): GuildMember |
   }
 
   return null;
+}
+
+async function requireLorePermission(
+  interaction: ChatInputCommandInteraction,
+  allowedLoreRoles: LoreRole[],
+  denialMessage: string
+): Promise<boolean> {
+  if (!interaction.guild) {
+    return false;
+  }
+
+  const member = getGuildMember(interaction);
+
+  if (!member) {
+    await interaction.reply({
+      content: "Unable to confirm your server permissions.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  const allowed = await canPerformLoreAction(
+    interaction.guild.id,
+    member,
+    allowedLoreRoles
+  );
+
+  if (!allowed) {
+    await interaction.reply({
+      content: denialMessage,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  return true;
 }
 
 async function requireLoreRelayPermission(
@@ -356,11 +397,20 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   const subcommand = interaction.options.getSubcommand();
 
-  if (subcommand === "discover") {
-    await handleDiscover(interaction);
+if (subcommand === "discover") {
+  if (
+    !(await requireLorePermission(
+      interaction,
+      ["seeker"],
+      "🔥 Only Seekers may submit raw lore discoveries."
+    ))
+  ) {
     return;
   }
 
+  await handleDiscover(interaction);
+  return;
+}
 if (subcommand === "verify" || subcommand === "verification") {
   if (!(await requireLoreRelayPermission(interaction))) {
     return;
