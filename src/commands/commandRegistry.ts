@@ -22,6 +22,7 @@ import * as resetAchievementCommand from "./admin/resetAchievement";
 import * as testQuestCommand from "./admin/testQuest";
 import * as testLevelUpCommand from "./admin/testLevelUp";
 import * as staffPermissionCommand from "./admin/staffPermission";
+import * as loreRoleCommand from "./admin/loreRole";
 
 export type BotCommand = {
   data:
@@ -47,6 +48,7 @@ export const commands = new Map<string, BotCommand>([
 [testQuestCommand.data.name, testQuestCommand],
 [testLevelUpCommand.data.name, testLevelUpCommand],
 [staffPermissionCommand.data.name, staffPermissionCommand],
+[loreRoleCommand.data.name, loreRoleCommand],
 ]);
 
 export const commandData = Array.from(commands.values()).map((command) =>
