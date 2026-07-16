@@ -411,8 +411,15 @@ if (subcommand === "discover") {
   await handleDiscover(interaction);
   return;
 }
+
 if (subcommand === "verify" || subcommand === "verification") {
-  if (!(await requireLoreRelayPermission(interaction))) {
+  if (
+    !(await requireLorePermission(
+      interaction,
+      ["wayfarer"],
+      "🔥 Only Wayfarers may verify lore discoveries."
+    ))
+  ) {
     return;
   }
 
@@ -421,11 +428,11 @@ if (subcommand === "verify" || subcommand === "verification") {
     entryType: "VERIFICATION",
     nextStatus: "VERIFIED",
     successVerb: "verified",
-    roleName: "Scout",
+    roleName: "Wayfarer",
   });
+
   return;
 }
-
   if (subcommand === "record") {
  if (!(await requireLoreRelayPermission(interaction))) {
     return;
