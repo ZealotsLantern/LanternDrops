@@ -434,9 +434,15 @@ if (subcommand === "verify" || subcommand === "verification") {
   return;
 }
   if (subcommand === "record") {
- if (!(await requireLoreRelayPermission(interaction))) {
-    return;
-  }
+if (
+  !(await requireLorePermission(
+    interaction,
+    ["chronicler"],
+    "🔥 Only Chroniclers may record lore discoveries."
+  ))
+) {
+  return;
+}
 
     await handleStageEntry(interaction, {
       contentOptionName: "record",
