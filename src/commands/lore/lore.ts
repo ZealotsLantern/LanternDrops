@@ -455,9 +455,15 @@ if (
   }
 
   if (subcommand === "interpret") {
- if (!(await requireLoreRelayPermission(interaction))) {
-    return;
-  }
+if (
+  !(await requireLorePermission(
+    interaction,
+    ["scholar"],
+    "🔥 Only Scholars may interpret lore discoveries."
+  ))
+) {
+  return;
+}
 
     await handleStageEntry(interaction, {
       contentOptionName: "interpretation",
