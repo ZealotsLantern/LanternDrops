@@ -497,9 +497,15 @@ if (
   }
 
   if (subcommand === "introduce") {
- if (!(await requireLoreRelayPermission(interaction))) {
-    return;
-  }
+if (
+  !(await requireLorePermission(
+    interaction,
+    ["hearthkeeper"],
+    "🔥 Only Hearthkeepers may introduce lore discoveries to the community."
+  ))
+) {
+  return;
+}
 
     await handleStageEntry(interaction, {
       contentOptionName: "intro",
