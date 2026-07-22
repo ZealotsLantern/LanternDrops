@@ -20,11 +20,6 @@ import {
   LoreCaseStatus,
 } from "../../modules/lore/loreCaseTypes";
 
-import {
-  canCloseLoreCase,
-  canManageLoreRelay,
-} from "../../modules/lore/lorePermissions";
-
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
 
@@ -73,72 +68,6 @@ async function requireLorePermission(
   if (!allowed) {
     await interaction.reply({
       content: denialMessage,
-      flags: MessageFlags.Ephemeral,
-    });
-
-    return false;
-  }
-
-  return true;
-}
-
-async function requireLoreRelayPermission(
-  interaction: ChatInputCommandInteraction
-): Promise<boolean> {
-  if (!interaction.guild) {
-    return false;
-  }
-
-  const member = getGuildMember(interaction);
-
-  if (!member) {
-    await interaction.reply({
-      content: "Unable to confirm your server permissions.",
-      flags: MessageFlags.Ephemeral,
-    });
-
-    return false;
-  }
-
-  const allowed = await canManageLoreRelay(interaction.guild.id, member);
-
-  if (!allowed) {
-    await interaction.reply({
-      content:
-        "🔥 This lore action is reserved for trusted lore helpers, moderators, stewards, or founders.",
-      flags: MessageFlags.Ephemeral,
-    });
-
-    return false;
-  }
-
-  return true;
-}
-
-async function requireLoreClosePermission(
-  interaction: ChatInputCommandInteraction
-): Promise<boolean> {
-  if (!interaction.guild) {
-    return false;
-  }
-
-  const member = getGuildMember(interaction);
-
-  if (!member) {
-    await interaction.reply({
-      content: "Unable to confirm your server permissions.",
-      flags: MessageFlags.Ephemeral,
-    });
-
-    return false;
-  }
-
-  const allowed = await canCloseLoreCase(interaction.guild.id, member);
-
-  if (!allowed) {
-    await interaction.reply({
-      content:
-        "🔥 Closing lore cases is reserved for moderators, stewards, or founders.",
       flags: MessageFlags.Ephemeral,
     });
 
