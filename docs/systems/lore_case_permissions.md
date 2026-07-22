@@ -25,3 +25,13 @@ Wanderer notes
 → Steward/Bard explains
 → Hearthkeeper introduces
 → Watcher/Admin closes or continues
+
+/lore discover   → Seeker
+/lore note       → Wanderer, Seeker, Chronicler
+/lore verify     → Wayfarer
+/lore record     → Chronicler
+/lore interpret  → Scholar
+/lore explain    → Steward, Bard
+/lore introduce  → Hearthkeeper
+/lore close      → Watcher/Admin
+/lore continue   → Watcher/Admin
