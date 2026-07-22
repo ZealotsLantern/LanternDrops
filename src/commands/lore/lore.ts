@@ -476,9 +476,15 @@ if (
   }
 
   if (subcommand === "explain") {
- if (!(await requireLoreRelayPermission(interaction))) {
-    return;
-  }
+if (
+  !(await requireLorePermission(
+    interaction,
+    ["steward", "bard"],
+    "🔥 Only Stewards or Bards may explain lore discoveries."
+  ))
+) {
+  return;
+}
 
     await handleStageEntry(interaction, {
       contentOptionName: "summary",
