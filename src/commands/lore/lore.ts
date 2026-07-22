@@ -534,9 +534,15 @@ if (subcommand === "note") {
 }
 
   if (subcommand === "close") {
- if (!(await requireLoreClosePermission(interaction))) {
-    return;
-  }
+if (
+  !(await requireLorePermission(
+    interaction,
+    ["watcher"],
+    "🔥 Only the Watcher may close lore cases."
+  ))
+) {
+  return;
+}
 
     await handleClose(interaction);
     return;
