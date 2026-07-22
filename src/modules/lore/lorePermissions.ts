@@ -1,4 +1,5 @@
 import { GuildMember } from "discord.js";
+
 import {
   getGuildLoreRolePermissions,
   LoreRole,
@@ -29,27 +30,4 @@ export async function canPerformWatcherLoreAction(
   member: GuildMember
 ): Promise<boolean> {
   return canPerformLoreAction(guildId, member, ["watcher"]);
-}
-
-/**
- * Temporary compatibility wrapper for the older /lore command implementation.
- *
- * This intentionally limits old relay checks to Watcher/Admin until lore.ts
- * is patched with command-specific role checks.
- */
-export async function canManageLoreRelay(
-  guildId: string,
-  member: GuildMember
-): Promise<boolean> {
-  return canPerformWatcherLoreAction(guildId, member);
-}
-
-/**
- * Temporary compatibility wrapper for the older /lore command implementation.
- */
-export async function canCloseLoreCase(
-  guildId: string,
-  member: GuildMember
-): Promise<boolean> {
-  return canPerformWatcherLoreAction(guildId, member);
 }
