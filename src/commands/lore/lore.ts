@@ -245,7 +245,26 @@ export const data = new SlashCommandBuilder()
           .setMaxLength(500)
       )
   )
+
   .addSubcommand((subcommand) =>
+    subcommand
+      .setName("continue")
+      .setDescription("Mark a lore case as continued for future discovery.")
+      .addIntegerOption((option) =>
+        option
+          .setName("case_id")
+          .setDescription("The lore case ID to continue.")
+          .setRequired(true)
+      )
+      .addStringOption((option) =>
+        option
+          .setName("continuation")
+          .setDescription("Why this case should continue.")
+          .setRequired(true)
+      )
+  )  
+
+.addSubcommand((subcommand) =>
     subcommand
       .setName("close")
       .setDescription("Watcher step: mark a lore case as archived or unresolved.")
@@ -462,7 +481,22 @@ if (subcommand === "note") {
   return;
 }
 
-  if (subcommand === "close") {
+if (subcommand === "continue") {
+  if (
+    !(await requireLorePermission(
+      interaction,
+      ["watcher"],
+      "🔥 Only the Watcher may continue lore cases."
+    ))
+  ) {
+    return;
+  }
+
+  await handleContinue(interaction);
+  return;
+}  
+
+if (subcommand === "close") {
 if (
   !(await requireLorePermission(
     interaction,
@@ -731,6 +765,16 @@ async function handleClose(interaction: ChatInputCommandInteraction) {
       `Final Status: \`${updatedCase?.status ?? finalStatus}\`\n\n` +
       `The flame remembers.`
   );
+}
+
+async function handleContinue(interaction: ChatInputCommandInteraction) {
+  await handleStageEntry(interaction, {
+    contentOptionName: "continuation",
+    entryType: "RESOLUTION",
+    nextStatus: "CONTINUED",
+    successVerb: "continued",
+    roleName: "Watcher",
+  });
 }
 
 async function handleCase(interaction: ChatInputCommandInteraction) {
