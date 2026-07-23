@@ -22,6 +22,7 @@ import {
 
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
+import { postLoreCaseUpdate } from "../../modules/lore/loreCasePostingService";
 
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
@@ -562,6 +563,17 @@ async function handleDiscover(interaction: ChatInputCommandInteraction) {
       `A raw discovery has been preserved for verification.\n\n` +
       `The flame remembers.`
   );
+
+  await postLoreCaseUpdate({
+    client: interaction.client,
+    guildId: interaction.guild.id,
+    caseId: loreCase.caseNumber,
+    title: loreCase.title,
+    status: loreCase.status,
+    stage: "Discovery",
+    summary: summary ?? discovery,
+    actorLabel: interaction.user.tag,
+  });
 }
 
 async function handleNote(interaction: ChatInputCommandInteraction) {
