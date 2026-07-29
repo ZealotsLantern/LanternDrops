@@ -24,9 +24,9 @@ import {
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
 import {
-  archiveLoreCaseThread,
   postLoreCaseThreadUpdate,
   postLoreCaseUpdate,
+  sealLoreCaseThread,
 } from "../../modules/lore/loreCasePostingService";
 
 const FINAL_LORE_CASE_STATUSES = [
@@ -656,29 +656,17 @@ async function handleNote(interaction: ChatInputCommandInteraction) {
       `Status remains: \`${loreCase.status}\`\n\n` +
       `The flame remembers.`
   );
-const resolutionPosted = await postLoreCaseThreadUpdate({
-  client: interaction.client,
-  guildId: interaction.guild.id,
-  caseId: loreCase.caseNumber,
-  title: loreCase.title,
-  status: updatedCase?.status ?? finalStatus,
-  stage: "Watcher Resolution",
-  summary: resolution,
-  actorLabel: interaction.user.tag,
-});
 
-if (resolutionPosted) {
-  const archived = await archiveLoreCaseThread({
+  await postLoreCaseThreadUpdate({
     client: interaction.client,
     guildId: interaction.guild.id,
     caseId: loreCase.caseNumber,
+    title: loreCase.title,
+    status: loreCase.status,
+    stage: "Note Added",
+    summary: note,
+    actorLabel: interaction.user.tag,
   });
-
-  if (!archived) {
-    console.warn(
-      `Lore Case #${loreCase.caseNumber} closed successfully, but its forum thread was not archived.`
-    );
-  }
 }
 
 type StageEntryOptions = {
@@ -864,7 +852,7 @@ if (
       `The flame remembers.`
   );
 
- await postLoreCaseThreadUpdate({
+  const resolutionPosted = await postLoreCaseThreadUpdate({
     client: interaction.client,
     guildId: interaction.guild.id,
     caseId: loreCase.caseNumber,
@@ -874,6 +862,20 @@ if (
     summary: resolution,
     actorLabel: interaction.user.tag,
   });
+
+  if (resolutionPosted) {
+    const sealed = await sealLoreCaseThread({
+      client: interaction.client,
+      guildId: interaction.guild.id,
+      caseId: loreCase.caseNumber,
+    });
+
+    if (!sealed) {
+      console.warn(
+        `Lore Case #${loreCase.caseNumber} closed successfully, but its forum thread was not sealed.`
+      );
+    }
+  }
 }
 
 async function handleContinue(interaction: ChatInputCommandInteraction) {
@@ -885,6 +887,7 @@ async function handleContinue(interaction: ChatInputCommandInteraction) {
     roleName: "Watcher",
   });
 }
+
 
 async function handleCase(interaction: ChatInputCommandInteraction) {
   if (!interaction.guild) {

@@ -163,6 +163,64 @@ return null;
   }
 }
 
+export async function sealLoreCaseThread(
+  input: LoreCaseThreadActionInput
+): Promise<boolean> {
+  try {
+    const threadId = await getLoreCaseThreadId(
+      input.guildId,
+      input.caseId
+    );
+
+    if (!threadId) {
+      console.warn(
+        `Lore Case #${input.caseId} has no configured forum thread ID to seal.`
+      );
+
+      return false;
+    }
+
+    const channel = await input.client.channels.fetch(threadId);
+
+    if (!channel || !channel.isThread()) {
+      console.warn(
+        `Discord channel ${threadId} for Lore Case #${input.caseId} is not a thread.`
+      );
+
+      return false;
+    }
+
+    // A thread may need to be active before its lock state can be changed.
+    if (channel.archived) {
+      await channel.setArchived(
+        false,
+        `Preparing Lore Case #${input.caseId} for sealing`
+      );
+    }
+
+    if (!channel.locked) {
+      await channel.setLocked(
+        true,
+        `Lore Case #${input.caseId} finalized`
+      );
+    }
+
+    await channel.setArchived(
+      true,
+      `Lore Case #${input.caseId} finalized`
+    );
+
+    return true;
+  } catch (error) {
+    console.error(
+      `Failed to seal forum thread for Lore Case #${input.caseId}:`,
+      error
+    );
+
+    return false;
+  }
+}
+
 export async function postLoreCaseThreadUpdate(
   input: LoreCaseThreadUpdateInput
 ): Promise<boolean> {
