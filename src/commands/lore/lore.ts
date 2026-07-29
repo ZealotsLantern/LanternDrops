@@ -24,10 +24,10 @@ import {
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
 import {
+  archiveLoreCaseThread,
   postLoreCaseThreadUpdate,
   postLoreCaseUpdate,
 } from "../../modules/lore/loreCasePostingService";
-
 
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
@@ -656,16 +656,29 @@ async function handleNote(interaction: ChatInputCommandInteraction) {
       `Status remains: \`${loreCase.status}\`\n\n` +
       `The flame remembers.`
   );
-  await postLoreCaseThreadUpdate({
+const resolutionPosted = await postLoreCaseThreadUpdate({
+  client: interaction.client,
+  guildId: interaction.guild.id,
+  caseId: loreCase.caseNumber,
+  title: loreCase.title,
+  status: updatedCase?.status ?? finalStatus,
+  stage: "Watcher Resolution",
+  summary: resolution,
+  actorLabel: interaction.user.tag,
+});
+
+if (resolutionPosted) {
+  const archived = await archiveLoreCaseThread({
     client: interaction.client,
     guildId: interaction.guild.id,
     caseId: loreCase.caseNumber,
-    title: loreCase.title,
-    status: loreCase.status,
-    stage: "Note Added",
-    summary: note,
-    actorLabel: interaction.user.tag,
   });
+
+  if (!archived) {
+    console.warn(
+      `Lore Case #${loreCase.caseNumber} closed successfully, but its forum thread was not archived.`
+    );
+  }
 }
 
 type StageEntryOptions = {

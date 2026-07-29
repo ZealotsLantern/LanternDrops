@@ -29,6 +29,59 @@ export type LoreCaseThreadUpdateInput = {
   actorLabel: string;
 };
 
+export type LoreCaseThreadActionInput = {
+  client: Client;
+  guildId: string;
+  caseId: number;
+};
+
+export async function archiveLoreCaseThread(
+  input: LoreCaseThreadActionInput
+): Promise<boolean> {
+  try {
+    const threadId = await getLoreCaseThreadId(
+      input.guildId,
+      input.caseId
+    );
+
+    if (!threadId) {
+      console.warn(
+        `Lore Case #${input.caseId} has no configured forum thread ID to archive.`
+      );
+
+      return false;
+    }
+
+    const channel = await input.client.channels.fetch(threadId);
+
+    if (!channel || !channel.isThread()) {
+      console.warn(
+        `Discord channel ${threadId} for Lore Case #${input.caseId} is not a thread.`
+      );
+
+      return false;
+    }
+
+    if (channel.archived) {
+      return true;
+    }
+
+    await channel.setArchived(
+      true,
+      `Lore Case #${input.caseId} closed`
+    );
+
+    return true;
+  } catch (error) {
+    console.error(
+      `Failed to archive forum thread for Lore Case #${input.caseId}:`,
+      error
+    );
+
+    return false;
+  }
+}
+
 export async function postLoreCaseUpdate(
   input: LoreCasePostInput
 ): Promise<string | null> {
