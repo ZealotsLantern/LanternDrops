@@ -19,12 +19,12 @@ export type LoreCasePostInput = {
 
 export async function postLoreCaseUpdate(
   input: LoreCasePostInput
-): Promise<void> {
+): Promise<string | null> {
   try {
     const config = await getGuildLoreConfig(input.guildId);
 
     if (!config?.lore_cases_channel_id) {
-      return;
+return null;
     }
 
     const channel = await input.client.channels.fetch(
@@ -36,7 +36,7 @@ export async function postLoreCaseUpdate(
         `Lore Case channel ${config.lore_cases_channel_id} could not be found.`
       );
 
-      return;
+return null;
     }
 
     const embed = new EmbedBuilder()
@@ -64,16 +64,16 @@ export async function postLoreCaseUpdate(
       })
       .setTimestamp();
 
-    if (channel.type === ChannelType.GuildForum) {
-      await channel.threads.create({
-        name: `Lore Case #${input.caseId}: ${input.title}`.slice(0, 100),
-        message: {
-          embeds: [embed],
-        },
-      });
+if (channel.type === ChannelType.GuildForum) {
+  const thread = await channel.threads.create({
+    name: `Lore Case #${input.caseId}: ${input.title}`.slice(0, 100),
+    message: {
+      embeds: [embed],
+    },
+  });
 
-      return;
-    }
+  return thread.id;
+}
 
 if (
   channel.type === ChannelType.GuildText ||
@@ -83,14 +83,17 @@ if (
     embeds: [embed],
   });
 
-  return;
+return null;
 }
 
 console.warn(
   `Lore Case channel ${config.lore_cases_channel_id} is not a supported channel type.`
 );
 
+return null;
+
   } catch (error) {
     console.error("Failed to post Lore Case update:", error);
+return null;
   }
 }
