@@ -258,9 +258,10 @@ export const data = new SlashCommandBuilder()
       .setDescription("Mark a lore case as continued for future discovery.")
       .addIntegerOption((option) =>
         option
-          .setName("case_id")
-          .setDescription("The lore case ID to continue.")
+          .setName("number")
+          .setDescription("The lore case number.")
           .setRequired(true)
+          .setMinValue(1)
       )
       .addStringOption((option) =>
         option
@@ -268,7 +269,7 @@ export const data = new SlashCommandBuilder()
           .setDescription("Why this case should continue.")
           .setRequired(true)
       )
-  )  
+  )
 
 .addSubcommand((subcommand) =>
     subcommand
@@ -675,7 +676,19 @@ async function handleStageEntry(
     return;
   }
 
-  const caseNumber = interaction.options.getInteger("number", true);
+const caseNumber =
+  interaction.options.getInteger("number") ??
+  interaction.options.getInteger("case_id");
+
+if (!caseNumber) {
+  await interaction.reply({
+    content: "🔥 A Lore Case number is required.",
+    flags: MessageFlags.Ephemeral,
+  });
+
+  return;
+}
+
   const content = interaction.options
     .getString(options.contentOptionName, true)
     .trim();
@@ -735,6 +748,21 @@ await addLoreCaseEntry({
       `Status: \`${updatedCase?.status ?? options.nextStatus}\`\n\n` +
       `The flame remembers.`
   );
+
+ const stageLabel =
+    options.successVerb.charAt(0).toUpperCase() +
+    options.successVerb.slice(1);
+
+  await postLoreCaseThreadUpdate({
+    client: interaction.client,
+    guildId: interaction.guild.id,
+    caseId: loreCase.caseNumber,
+    title: loreCase.title,
+    status: updatedCase?.status ?? options.nextStatus,
+    stage: `${options.roleName} — ${stageLabel}`,
+    summary: content,
+    actorLabel: interaction.user.tag,
+  });
 }
 
 async function handleClose(interaction: ChatInputCommandInteraction) {
