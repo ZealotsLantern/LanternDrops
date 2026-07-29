@@ -841,6 +841,17 @@ async function handleClose(interaction: ChatInputCommandInteraction) {
       `Final Status: \`${updatedCase?.status ?? finalStatus}\`\n\n` +
       `The flame remembers.`
   );
+
+ await postLoreCaseThreadUpdate({
+    client: interaction.client,
+    guildId: interaction.guild.id,
+    caseId: loreCase.caseNumber,
+    title: loreCase.title,
+    status: updatedCase?.status ?? finalStatus,
+    stage: "Watcher Resolution",
+    summary: resolution,
+    actorLabel: interaction.user.tag,
+  });
 }
 
 async function handleContinue(interaction: ChatInputCommandInteraction) {
