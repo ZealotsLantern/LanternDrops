@@ -32,7 +32,6 @@ import {
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
   "UNRESOLVED",
-  "CONTINUED",
   "MERGED",
   "DISMISSED",
 ];
@@ -290,7 +289,6 @@ export const data = new SlashCommandBuilder()
           .addChoices(
             { name: "Archived", value: "ARCHIVED" },
             { name: "Unresolved", value: "UNRESOLVED" },
-            { name: "Continued", value: "CONTINUED" },
             { name: "Merged", value: "MERGED" },
             { name: "Dismissed", value: "DISMISSED" }
           )
@@ -298,7 +296,7 @@ export const data = new SlashCommandBuilder()
       .addStringOption((option) =>
         option
           .setName("resolution")
-          .setDescription("Why is the case being closed or continued?")
+          .setDescription("Why is the case being closed?")
           .setRequired(true)
           .setMaxLength(1000)
       )
@@ -785,19 +783,17 @@ async function handleClose(interaction: ChatInputCommandInteraction) {
 
   const finalStatus = rawStatus;
 
-  if (
-    !["ARCHIVED", "UNRESOLVED", "CONTINUED", "MERGED", "DISMISSED"].includes(
-      finalStatus
-    )
-  ) {
-    await interaction.reply({
-      content:
-        "Lore cases can only be closed as ARCHIVED, UNRESOLVED, CONTINUED, MERGED, or DISMISSED.",
-      flags: MessageFlags.Ephemeral,
-    });
+if (
+  !["ARCHIVED", "UNRESOLVED", "MERGED", "DISMISSED"].includes(finalStatus)
+) {
+  await interaction.reply({
+    content:
+      "Lore cases can only be closed as ARCHIVED, UNRESOLVED, MERGED, or DISMISSED.",
+    flags: MessageFlags.Ephemeral,
+  });
 
-    return;
-  }
+  return;
+}
 
   if (resolution.length === 0) {
     await interaction.reply({
