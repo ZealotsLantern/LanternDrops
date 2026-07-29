@@ -630,6 +630,16 @@ async function handleNote(interaction: ChatInputCommandInteraction) {
     return;
   }
 
+  if (isFinalLoreCaseStatus(loreCase.status)) {
+    await interaction.reply({
+      content:
+        `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new notes.`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
   await addLoreCaseEntry({
     loreCaseId: loreCase.id,
     guildId: interaction.guild.id,
@@ -702,28 +712,31 @@ if (!caseNumber) {
     return;
   }
 
-  const loreCase = await getLoreCaseByNumber(interaction.guild.id, caseNumber);
+  const loreCase = await getLoreCaseByNumber(
+    interaction.guild.id,
+    caseNumber
+  );
 
-if (!loreCase) {
-  await interaction.reply({
-    content: `No lore case found for #${caseNumber}.`,
-    flags: MessageFlags.Ephemeral,
-  });
+  if (!loreCase) {
+    await interaction.reply({
+      content: `No lore case found for #${caseNumber}.`,
+      flags: MessageFlags.Ephemeral,
+    });
 
-  return;
-}
+    return;
+  }
 
-if (isFinalLoreCaseStatus(loreCase.status)) {
-  await interaction.reply({
-    content:
-      `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new relay entries.`,
-    flags: MessageFlags.Ephemeral,
-  });
+  if (isFinalLoreCaseStatus(loreCase.status)) {
+    await interaction.reply({
+      content:
+        `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new notes.`,
+      flags: MessageFlags.Ephemeral,
+    });
 
-  return;
-}
+    return;
+  }
 
-await addLoreCaseEntry({
+  await addLoreCaseEntry({
     loreCaseId: loreCase.id,
     guildId: interaction.guild.id,
     entryType: options.entryType,
