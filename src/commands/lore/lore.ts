@@ -23,7 +23,11 @@ import {
 
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
-import { postLoreCaseUpdate } from "../../modules/lore/loreCasePostingService";
+import {
+  postLoreCaseThreadUpdate,
+  postLoreCaseUpdate,
+} from "../../modules/lore/loreCasePostingService";
+
 
 const FINAL_LORE_CASE_STATUSES = [
   "ARCHIVED",
@@ -643,6 +647,16 @@ async function handleNote(interaction: ChatInputCommandInteraction) {
       `Status remains: \`${loreCase.status}\`\n\n` +
       `The flame remembers.`
   );
+  await postLoreCaseThreadUpdate({
+    client: interaction.client,
+    guildId: interaction.guild.id,
+    caseId: loreCase.caseNumber,
+    title: loreCase.title,
+    status: loreCase.status,
+    stage: "Note Added",
+    summary: note,
+    actorLabel: interaction.user.tag,
+  });
 }
 
 type StageEntryOptions = {
