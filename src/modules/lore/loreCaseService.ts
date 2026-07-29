@@ -273,3 +273,45 @@ export async function listLoreCases(
 
   return result.rows.map(mapLoreCase);
 }
+
+export async function setLoreCaseThreadId(
+  guildId: string,
+  caseNumber: number,
+  threadId: string
+): Promise<boolean> {
+  const result = await db.query(
+    `
+    UPDATE lore_cases
+    SET
+      discord_thread_id = $3,
+      updated_at = NOW()
+    WHERE guild_id = $1
+      AND case_number = $2
+    `,
+    [guildId, caseNumber, threadId]
+  );
+
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function getLoreCaseThreadId(
+  guildId: string,
+  caseNumber: number
+): Promise<string | null> {
+  const result = await db.query(
+    `
+    SELECT discord_thread_id
+    FROM lore_cases
+    WHERE guild_id = $1
+      AND case_number = $2
+    LIMIT 1
+    `,
+    [guildId, caseNumber]
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0].discord_thread_id ?? null;
+}
