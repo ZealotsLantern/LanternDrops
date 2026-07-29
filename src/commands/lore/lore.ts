@@ -11,6 +11,7 @@ import {
   getLoreCaseByNumber,
   getLoreCaseEntries,
   listLoreCases,
+  setLoreCaseThreadId,
   updateLoreCaseStatus,
 } from "../../modules/lore/loreCaseService";
 
@@ -564,16 +565,37 @@ async function handleDiscover(interaction: ChatInputCommandInteraction) {
       `The flame remembers.`
   );
 
-  await postLoreCaseUpdate({
-    client: interaction.client,
-    guildId: interaction.guild.id,
-    caseId: loreCase.caseNumber,
-    title: loreCase.title,
-    status: loreCase.status,
-    stage: "Discovery",
-    summary: summary ?? discovery,
-    actorLabel: interaction.user.tag,
-  });
+const threadId = await postLoreCaseUpdate({
+  client: interaction.client,
+  guildId: interaction.guild.id,
+  caseId: loreCase.caseNumber,
+  title: loreCase.title,
+  status: loreCase.status,
+  stage: "Discovery",
+  summary: summary ?? discovery,
+  actorLabel: interaction.user.tag,
+});
+
+if (threadId) {
+  try {
+    const saved = await setLoreCaseThreadId(
+      interaction.guild.id,
+      loreCase.caseNumber,
+      threadId
+    );
+
+    if (!saved) {
+      console.warn(
+        `Forum thread ${threadId} was created, but Lore Case #${loreCase.caseNumber} was not updated.`
+      );
+    }
+  } catch (error) {
+    console.error(
+      `Failed to save forum thread for Lore Case #${loreCase.caseNumber}:`,
+      error
+    );
+  }
+}
 }
 
 async function handleNote(interaction: ChatInputCommandInteraction) {
