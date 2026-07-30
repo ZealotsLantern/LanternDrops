@@ -2,6 +2,7 @@ import {
   ChatInputCommandInteraction,
   GuildMember,
   MessageFlags,
+  PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js";
 
@@ -23,6 +24,7 @@ import {
 
 import { canPerformLoreAction } from "../../modules/lore/lorePermissions";
 import { LoreRole } from "../../database/repositories/loreRolePermissionRepository";
+import { getGuildLoreConfig } from "../../database/repositories/loreConfigRepository";
 import {
   postLoreCaseThreadUpdate,
   postLoreCaseUpdate,
@@ -535,6 +537,46 @@ await interaction.reply({
 async function handleDiscover(interaction: ChatInputCommandInteraction) {
   if (!interaction.guild) {
     return;
+  }
+
+  const member = getGuildMember(interaction);
+
+  if (!member) {
+    await interaction.reply({
+      content: "Unable to confirm your server permissions.",
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return;
+  }
+
+  const isAdministrator = member.permissions.has(
+    PermissionFlagsBits.Administrator
+  );
+
+  if (!isAdministrator) {
+    const config = await getGuildLoreConfig(interaction.guild.id);
+
+    if (!config?.discovery_thread_id) {
+      await interaction.reply({
+        content:
+          "The Seeker's Discovery Desk has not been configured yet. Please contact a server administrator.",
+        flags: MessageFlags.Ephemeral,
+      });
+
+      return;
+    }
+
+    if (interaction.channelId !== config.discovery_thread_id) {
+      await interaction.reply({
+        content:
+          `New Lore Cases must be reported from the Seeker's Discovery Desk.\n\n` +
+          `Discovery Desk: <#${config.discovery_thread_id}>`,
+        flags: MessageFlags.Ephemeral,
+      });
+
+      return;
+    }
   }
 
   const title = interaction.options.getString("title", true).trim();

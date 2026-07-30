@@ -3,6 +3,7 @@ import { db } from "../db";
 export type GuildLoreConfig = {
   guild_id: string;
   lore_cases_channel_id: string | null;
+  discovery_thread_id: string | null;
   created_at: Date;
   updated_at: Date;
 };
@@ -15,6 +16,7 @@ export async function getGuildLoreConfig(
     SELECT
       guild_id,
       lore_cases_channel_id,
+      discovery_thread_id,
       created_at,
       updated_at
     FROM guild_lore_config
@@ -48,6 +50,7 @@ export async function setLoreCasesChannelId(
     RETURNING
       guild_id,
       lore_cases_channel_id,
+      discovery_thread_id,
       created_at,
       updated_at
     `,
@@ -74,6 +77,62 @@ export async function clearLoreCasesChannelId(
     RETURNING
       guild_id,
       lore_cases_channel_id,
+      discovery_thread_id,
+      created_at,
+      updated_at
+    `,
+    [guildId]
+  );
+
+  return mapGuildLoreConfig(result.rows[0]);
+}
+
+export async function setLoreDiscoveryThreadId(
+  guildId: string,
+  threadId: string
+): Promise<GuildLoreConfig> {
+  const result = await db.query(
+    `
+    INSERT INTO guild_lore_config (
+      guild_id,
+      discovery_thread_id
+    )
+    VALUES ($1, $2)
+    ON CONFLICT (guild_id)
+    DO UPDATE SET
+      discovery_thread_id = EXCLUDED.discovery_thread_id,
+      updated_at = NOW()
+    RETURNING
+      guild_id,
+      lore_cases_channel_id,
+      discovery_thread_id,
+      created_at,
+      updated_at
+    `,
+    [guildId, threadId]
+  );
+
+  return mapGuildLoreConfig(result.rows[0]);
+}
+
+export async function clearLoreDiscoveryThreadId(
+  guildId: string
+): Promise<GuildLoreConfig> {
+  const result = await db.query(
+    `
+    INSERT INTO guild_lore_config (
+      guild_id,
+      discovery_thread_id
+    )
+    VALUES ($1, NULL)
+    ON CONFLICT (guild_id)
+    DO UPDATE SET
+      discovery_thread_id = NULL,
+      updated_at = NOW()
+    RETURNING
+      guild_id,
+      lore_cases_channel_id,
+      discovery_thread_id,
       created_at,
       updated_at
     `,
@@ -87,6 +146,7 @@ function mapGuildLoreConfig(row: any): GuildLoreConfig {
   return {
     guild_id: row.guild_id,
     lore_cases_channel_id: row.lore_cases_channel_id,
+    discovery_thread_id: row.discovery_thread_id,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
