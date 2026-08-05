@@ -11,10 +11,12 @@ import {
   createLoreCase,
   getLoreCaseByNumber,
   getLoreCaseEntries,
+  getLoreCaseThreadId,
   listLoreCases,
   setLoreCaseThreadId,
   updateLoreCaseStatus,
 } from "../../modules/lore/loreCaseService";
+
 
 import {
   isLoreCaseStatus,
@@ -339,6 +341,44 @@ export const data = new SlashCommandBuilder()
           )
       )
   );
+
+async function requireCanonicalLoreCaseThread(
+  interaction: ChatInputCommandInteraction,
+  caseNumber: number
+): Promise<boolean> {
+  if (!interaction.guild) {
+    return false;
+  }
+
+  const threadId = await getLoreCaseThreadId(
+    interaction.guild.id,
+    caseNumber
+  );
+
+  if (!threadId) {
+    await interaction.reply({
+      content:
+        `Lore Case #${caseNumber} does not have an official Discord thread configured.\n\n` +
+        `Please contact a server administrator before advancing this case.`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  if (interaction.channelId !== threadId) {
+    await interaction.reply({
+      content:
+        `Lore Case #${caseNumber} can only be advanced inside its official case thread.\n\n` +
+        `Official thread: <#${threadId}>`,
+      flags: MessageFlags.Ephemeral,
+    });
+
+    return false;
+  }
+
+  return true;
+}
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!interaction.guild) {
@@ -675,10 +715,19 @@ async function handleNote(interaction: ChatInputCommandInteraction) {
   if (isFinalLoreCaseStatus(loreCase.status)) {
     await interaction.reply({
       content:
-        `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new notes.`,
+        `Lore Case #${caseNumber} is already marked as \`${loreCase.status}\` and cannot receive new relay entries.`,
       flags: MessageFlags.Ephemeral,
     });
 
+    return;
+  }
+
+  const inCanonicalThread = await requireCanonicalLoreCaseThread(
+    interaction,
+    caseNumber
+  );
+
+  if (!inCanonicalThread) {
     return;
   }
 
@@ -779,6 +828,16 @@ if (!caseNumber) {
     return;
   }
 
+  const inCanonicalThread = await requireCanonicalLoreCaseThread(
+    interaction,
+    caseNumber
+  );
+
+  if (!inCanonicalThread) {
+    return;
+  }
+
+
   await addLoreCaseEntry({
     loreCaseId: loreCase.id,
     guildId: interaction.guild.id,
@@ -868,6 +927,15 @@ if (
       flags: MessageFlags.Ephemeral,
     });
 
+    return;
+  }
+
+  const inCanonicalThread = await requireCanonicalLoreCaseThread(
+    interaction,
+    caseNumber
+  );
+
+  if (!inCanonicalThread) {
     return;
   }
 
